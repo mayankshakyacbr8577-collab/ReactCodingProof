@@ -2,6 +2,7 @@ const http = require("http");
 const url = require("url");
 const router = require("./routes/myroutes");
 const express = require("express");
+const mongoose = require("mongoose");
 const path = require("path");
 const app = express();
 
@@ -362,9 +363,22 @@ const main = (req, res) => {
 // Create server
 const server = http.createServer(main);
 
-// Start server
-server.listen(3000, () => {
-  console.log(
-    "Server running at http://localhost:3000"
-  );
-});
+const PORT = process.env.PORT || 3000;
+const MONGODB_URI =
+  process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/studentDB";
+
+const startServer = async () => {
+  try {
+    await mongoose.connect(MONGODB_URI);
+    console.log("MongoDB connected");
+
+    server.listen(PORT, () => {
+      console.log(`Server running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("MongoDB connection failed:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
